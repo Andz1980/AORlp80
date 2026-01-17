@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Matrix } from '../types';
 import { motion } from 'framer-motion';
@@ -10,6 +11,21 @@ interface Props {
   onNext: () => void;
   onBack: () => void;
 }
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 }
+};
 
 // Reusing the visual logic locally for simplicity in this component
 const MatrixVisual: React.FC<{ diameter: number; length: number; selected: boolean }> = ({ diameter, length, selected }) => {
@@ -55,17 +71,23 @@ const MatrixVisual: React.FC<{ diameter: number; length: number; selected: boole
 
 export const StepMatrix: React.FC<Props> = ({ availableMatrices, selectedMatrix, onSelect, onNext, onBack }) => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20 lg:pb-0">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Matrizenauswahl</h2>
         <p className="text-slate-500">Wählen Sie die passende Pressmatrize für die Simulation.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-6">
+      <motion.div 
+        variants={container}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-1 md:grid-cols-2 gap-6"
+      >
         {availableMatrices.map((matrix) => (
           <motion.div
             key={matrix.id}
-            whileHover={{ scale: 1.02 }}
+            variants={item}
+            whileHover={{ scale: 1.02, y: -5 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onSelect(matrix)}
             className={`cursor-pointer p-6 rounded-xl border-2 transition-all relative overflow-hidden ${
@@ -76,10 +98,14 @@ export const StepMatrix: React.FC<Props> = ({ availableMatrices, selectedMatrix,
           >
             {/* Selection Badge */}
             {selectedMatrix?.id === matrix.id && (
-              <div className="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-bl-xl flex items-center gap-1.5 z-10 shadow-sm">
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-bl-xl flex items-center gap-1.5 z-10 shadow-sm"
+              >
                 <CheckCircle2 size={14} />
                 GEWÄHLT
-              </div>
+              </motion.div>
             )}
 
             <div className="flex justify-between items-start mb-4">
@@ -110,11 +136,11 @@ export const StepMatrix: React.FC<Props> = ({ availableMatrices, selectedMatrix,
           </motion.div>
         ))}
         {availableMatrices.length === 0 && (
-            <div className="col-span-2 text-center py-12 text-slate-400 border-2 border-dashed border-slate-200 rounded-xl">
+            <div className="col-span-1 md:col-span-2 text-center py-12 text-slate-400 border-2 border-dashed border-slate-200 rounded-xl">
                 Keine Matrizen definiert. Bitte legen Sie unter "Matrizen" neue Werkzeuge an.
             </div>
         )}
-      </div>
+      </motion.div>
 
       <div className="flex justify-between pt-8 border-t border-slate-200">
         <button
@@ -124,17 +150,19 @@ export const StepMatrix: React.FC<Props> = ({ availableMatrices, selectedMatrix,
           <ArrowLeft size={18} /> Zurück
         </button>
         
-        <button
+        <motion.button
           onClick={onNext}
           disabled={!selectedMatrix}
+          whileHover={selectedMatrix ? { scale: 1.05 } : {}}
+          whileTap={selectedMatrix ? { scale: 0.95 } : {}}
           className={`flex items-center gap-2 px-8 py-3 rounded-lg font-semibold transition-all ${
             selectedMatrix
-              ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
+              ? 'bg-slate-900 text-white shadow-lg'
               : 'bg-slate-200 text-slate-400 cursor-not-allowed'
           }`}
         >
           Analyse starten <ArrowRight size={18} />
-        </button>
+        </motion.button>
       </div>
     </div>
   );
